@@ -132,7 +132,7 @@ const InfinityInvestment101 = () => {
               variant="outline"
               className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
             >
-              <a href="/media">
+              <a href={import.meta.env.BASE_URL + "media"}>
                 ← Back to Media
               </a>
             </Button>
