@@ -1,0 +1,48 @@
+name: Infinity Forum Pages
+on:
+  push:
+    branches: [main, migration/github-pages]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/configure-pages@v5
+        id: pages
+        if: github.ref == 'refs/heads/main'
+      - name: Build and verify static routes
+        env:
+          BASE: ${{ github.ref == 'refs/heads/main' && format('{0}/', steps.pages.outputs.base_path) || '/infinity-forum-digital/' }}
+        run: |
+          npm run build -- --base "$BASE"
+          test -s dist/lovablebg.mp4
+          grep -F "src=\"${BASE}assets/" dist/index.html
+          cp dist/index.html dist/404.html
+          for route in about media contact apply rsvp event infinity-investment-101 investment-presentation terms; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
