@@ -70,7 +70,7 @@ const UpcomingEvents = () => {
         <div className="max-w-2xl mx-auto mt-8 text-center">
           <p className="text-slate-400 text-sm">
             Not a member yet? 
-            <a href="/apply" className="text-amber-400 hover:text-amber-300 font-semibold ml-1 underline">
+            <a href={import.meta.env.BASE_URL + "apply"} className="text-amber-400 hover:text-amber-300 font-semibold ml-1 underline">
               Apply for membership
             </a> 
             to join our exclusive community and access events like this.
