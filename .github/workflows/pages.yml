@@ -1,7 +1,7 @@
 name: Infinity Forum Pages
 on:
   push:
-    branches: [main, migration/github-pages]
+    branches: [main, migration/independent-supabase]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,9 +19,15 @@ jobs:
         if: github.ref == 'refs/heads/main'
       - name: Build and verify static routes
         env:
+          # Public web configuration. Keep the live Lovable preview environment separate.
+          VITE_SUPABASE_PROJECT_ID: lwizmjvbkpslncvakovs
+          VITE_SUPABASE_URL: https://lwizmjvbkpslncvakovs.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_XXoLxcFymAOmGw1besOerQ_-5-Leogt
           BASE: ${{ github.ref == 'refs/heads/main' && format('{0}/', steps.pages.outputs.base_path) || '/infinity-forum-digital/' }}
         run: |
           npm run build -- --base "$BASE"
+          grep -Fq "$VITE_SUPABASE_URL" dist/assets/*.js
+          grep -Fq "$VITE_SUPABASE_PUBLISHABLE_KEY" dist/assets/*.js
           test -s dist/lovablebg.mp4
           grep -F "src=\"${BASE}assets/" dist/index.html
           cp dist/index.html dist/404.html
@@ -29,6 +35,15 @@ jobs:
             mkdir -p "dist/$route"
             cp dist/index.html "dist/$route/index.html"
           done
+          # Serve the artifact as static files, with no SPA fallback.
+          mkdir -p "$RUNNER_TEMP/www$BASE"
+          cp -R dist/. "$RUNNER_TEMP/www$BASE"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/www" > "$RUNNER_TEMP/pages.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          npm install --prefix "$RUNNER_TEMP/smoke" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          cp scripts/check-pages.mjs "$RUNNER_TEMP/smoke/"
+          CHROME="$(command -v google-chrome)" node "$RUNNER_TEMP/smoke/check-pages.mjs"
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
