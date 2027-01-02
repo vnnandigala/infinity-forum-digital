@@ -1,1 +1,2 @@
-project_id = "wvodriupcldpmyplwifa"
+# Local Supabase stack identifier only. See README before running any migrations.
+project_id = "infinity-forum-digital"
