@@ -1,73 +1,23 @@
-# Welcome to your Lovable project
+# The Infinity Forum
 
-## Project info
+The site is a React and Vite app hosted on GitHub Pages at https://infinityforum.club/. It runs independently of the original editor.
 
-**URL**: https://lovable.dev/projects/badc87ca-26fd-472c-9d2f-6f2f25104226
+## Development
 
-## How can I edit this code?
+Use Node 22. Run `npm ci`, then `npm run dev`. Run `npm run build` to create the static site in `dist/`. Use `npm run preview` to inspect the production build.
 
-There are several ways of editing your application.
+The checked-in `.env` contains only the public client settings. By default, forms submit real data to the Infinity Forum database. Use a test project via `.env.local` or intercept requests when testing forms. Never use a database password or service key in a Vite variable or in the repository.
 
-**Use Lovable**
+## Deployment
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/badc87ca-26fd-472c-9d2f-6f2f25104226) and start prompting.
+GitHub Actions tests the static site and publishes successful builds from `main`. The workflow copies the HTML entry point to route directories so direct visits and refreshes work. When adding a route, update the workflow's route list and `scripts/check-pages.mjs`. The browser checks use synthetic values and intercept submissions before they leave the test runner.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Form submissions
 
-**Use your preferred IDE**
+The Supabase organization is **Infinity Forum** and its project is **Beyond**. Contact, membership and RSVP forms insert into `public.contact_submissions`. View submissions using the [Supabase table editor](https://supabase.com/dashboard/project/lwizmjvbkpslncvakovs/editor). Browser users may only insert form fields. Keep reads and changes restricted to trusted operators in the dashboard.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+**Do not replay the historical migrations on the live project.** The scripts in `supabase/migrations/` describe an older environment. One drops and recreates the submissions table. Review the live schema and make a backup before preparing any new migration. The GitHub Pages workflow does not run SQL.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Operational checks
 
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/badc87ca-26fd-472c-9d2f-6f2f25104226) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Check the Pages deployment log, open the homepage and reload `/apply/`, `/rsvp/` and `/contact/`. Check the certificate and redirects on both bare and www hostnames. Keep the GoDaddy mail and domain verification records intact. If a code change fails, revert that change in GitHub and let the deployment workflow run again.
